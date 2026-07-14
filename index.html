@@ -416,5 +416,30 @@ fetch(API_BASE+'/api/v1/waitlist/count').then(r=>r.json()).then(d=>{
   if(d && typeof d.count==='number' && d.count>0) document.getElementById('wl-count').textContent=d.count.toLocaleString()+' people';
 }).catch(()=>{});
 </script>
+<!-- ── Motion (GSAP): hero stagger + scroll reveals. Fully progressive — if the CDN is
+     blocked or the visitor prefers reduced motion, the page renders exactly as before
+     (content is only moved INSIDE the animation, never hidden by default). -->
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" defer></script>
+<script defer>
+window.addEventListener('load',function(){
+  if(!window.gsap || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  gsap.registerPlugin(ScrollTrigger);
+  // Hero: title, sub, buttons, waitlist rise in one calm stagger.
+  var hero=document.querySelector('section .wrap');
+  if(hero) gsap.from(hero.children,{y:26,opacity:0,duration:.7,ease:'power2.out',stagger:.12,clearProps:'all'});
+  // Every later section: fade-rise once as it scrolls into view (children stagger inside).
+  document.querySelectorAll('section:not(:first-of-type) .wrap').forEach(function(w){
+    gsap.from(w.children,{
+      scrollTrigger:{trigger:w,start:'top 82%',once:true},
+      y:30,opacity:0,duration:.65,ease:'power2.out',stagger:.09,clearProps:'all'
+    });
+  });
+  // FAQ rows: a quicker cascade.
+  document.querySelectorAll('.faq details').forEach(function(d,i){
+    gsap.from(d,{scrollTrigger:{trigger:d,start:'top 92%',once:true},x:-14,opacity:0,duration:.4,delay:(i%4)*.05,ease:'power2.out',clearProps:'all'});
+  });
+});
+</script>
 </body>
 </html>
